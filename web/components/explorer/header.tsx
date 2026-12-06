@@ -140,7 +140,7 @@ export function ExplorerShell({ children }: { children: React.ReactNode }) {
                 networkName === 'MAINNET'
                   ? 'text-emerald-700 dark:text-emerald-400'
                   : networkName === 'TESTNET'
-                  ? 'text-sky-700 dark:text-sky-400'
+                  ? 'text-rose-700 dark:text-rose-400'
                   : 'text-amber-700 dark:text-amber-400'
               )}
             >
@@ -219,7 +219,9 @@ export function ExplorerShell({ children }: { children: React.ReactNode }) {
                     asChild
                     className={cn(
                       networkName === item.key &&
-                        'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold'
+                        (item.key === 'TESTNET'
+                          ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 font-semibold'
+                          : 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold')
                     )}
                   >
                     {item.external ? (
@@ -538,7 +540,7 @@ export function ExplorerShell({ children }: { children: React.ReactNode }) {
             networkName === 'MAINNET'
               ? 'text-emerald-700 dark:text-emerald-400'
               : networkName === 'TESTNET'
-              ? 'text-sky-700 dark:text-sky-400'
+              ? 'text-rose-700 dark:text-rose-400'
               : 'text-amber-700 dark:text-amber-400'
           )}
         >
@@ -552,7 +554,9 @@ export function ExplorerShell({ children }: { children: React.ReactNode }) {
             const pillClass = cn(
               'inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors',
               active
-                ? 'border-teal-600 dark:border-teal-400 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300'
+                ? item.key === 'TESTNET'
+                  ? 'border-rose-600 dark:border-rose-400 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'
+                  : 'border-teal-600 dark:border-teal-400 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300'
                 : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             );
             return item.external ? (
