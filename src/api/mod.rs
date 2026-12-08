@@ -248,8 +248,8 @@ fn route(
     }
 }
 
-/// Jalur HTTP layanan faucet (sama dengan `FAUCET_PATH` di crate `zevrigo-regtest`, TSK-M54): disalin sebagai
-/// literal karena crate ini tidak bergantung pada crate itu.
+/// Jalur HTTP layanan faucet (sama dengan `FAUCET_PATH` di crate `zevrigo-testnet-service`, TSK-M54): disalin
+/// sebagai literal karena crate ini tidak bergantung pada crate itu.
 const FAUCET_PATH: &str = "/api/v1/faucet";
 
 fn status(
@@ -290,8 +290,9 @@ fn status(
             optional(sync.last_error.clone().map(Value::String)),
         ),
         (
-            // Dihitung dari --faucet-origin (runtime), BUKAN konstanta beku di build web (TSK-M72c): satu image
-            // Docker melayani regtest/testnet/mainnet dengan benar tanpa build terpisah per jaringan.
+            // Dihitung dari --faucet-origin (runtime), BUKAN konstanta beku di build web (TSK-M72c). Aplikasi ini
+            // terkunci ke testnet saja (dipisah 1 Des 2026); nilai ini tetap dihitung dari argumen jalan, bukan
+            // dari asumsi statis, supaya origin faucet tetap benar jika dikonfigurasi ulang.
             "faucet_url",
             optional(faucet_origin.map(|origin| Value::String(format!("{origin}{FAUCET_PATH}")))),
         ),

@@ -14,7 +14,7 @@ fn args(list: &[&str]) -> Vec<String> {
 
 fn run_config(datadir: &str, rpc_url: &str, http_port: u16) -> Command {
     Command::Run(Config {
-        network: Network::Regtest,
+        network: Network::Testnet,
         datadir: PathBuf::from(datadir),
         rpc_url: rpc_url.to_owned(),
         http_bind: IpAddr::V4(Ipv4Addr::LOCALHOST),
@@ -33,8 +33,8 @@ fn parses_help_version_and_run() {
     assert_eq!(parse_args(args(&["-h"])), Ok(Command::Help));
     assert_eq!(parse_args(args(&["--version"])), Ok(Command::Version));
     assert_eq!(
-        parse_args(args(&["--regtest", "--datadir", "/tmp/zvrg"])),
-        Ok(run_config("/tmp/zvrg", "http://127.0.0.1:28801", 28_802))
+        parse_args(args(&["--testnet", "--datadir", "/tmp/zvrg"])),
+        Ok(run_config("/tmp/zvrg", "http://127.0.0.1:18801", 18_802))
     );
     assert_eq!(
         parse_args(args(&[
@@ -44,24 +44,24 @@ fn parses_help_version_and_run() {
             "http://127.0.0.1:5000",
             "--datadir",
             "data",
-            "--regtest"
+            "--testnet"
         ])),
         Ok(run_config("data", "http://127.0.0.1:5000", 0))
     );
     assert_eq!(
         parse_args(args(&[
-            "--regtest",
+            "--testnet",
             "--web-dir",
             "apps/explorer/web/out",
             "--datadir",
             "data"
         ])),
         Ok(Command::Run(Config {
-            network: Network::Regtest,
+            network: Network::Testnet,
             datadir: PathBuf::from("data"),
-            rpc_url: "http://127.0.0.1:28801".to_owned(),
+            rpc_url: "http://127.0.0.1:18801".to_owned(),
             http_bind: IpAddr::V4(Ipv4Addr::LOCALHOST),
-            http_port: 28_802,
+            http_port: 18_802,
             api_rate: DEFAULT_API_RATE,
             web_dir: Some(PathBuf::from("apps/explorer/web/out")),
             trust_proxy: false,
@@ -74,7 +74,7 @@ fn parses_help_version_and_run() {
         ("::1", IpAddr::V6(Ipv6Addr::LOCALHOST)),
     ] {
         let Ok(Command::Run(config)) = parse_args(args(&[
-            "--regtest",
+            "--testnet",
             "--http-bind",
             text,
             "--datadir",
@@ -83,11 +83,11 @@ fn parses_help_version_and_run() {
             unreachable!("argumen sah: {text}");
         };
         assert_eq!(config.http_bind, address, "{text}");
-        assert_eq!(config.http_port, 28_802, "{text}");
+        assert_eq!(config.http_port, 18_802, "{text}");
     }
     for (text, rate) in [("0", 0), ("25", 25), ("4294967295", u32::MAX)] {
         let Ok(Command::Run(config)) = parse_args(args(&[
-            "--regtest",
+            "--testnet",
             "--datadir",
             "data",
             "--api-rate",
@@ -97,17 +97,17 @@ fn parses_help_version_and_run() {
         };
         assert_eq!(config.api_rate, rate, "{text}");
     }
-    assert_eq!(default_rpc_url(Network::Regtest), "http://127.0.0.1:28801");
-    assert_eq!(default_http_port(Network::Regtest), 28_802);
+    assert_eq!(default_rpc_url(Network::Testnet), "http://127.0.0.1:18801");
     assert_eq!(default_http_port(Network::Testnet), 18_802);
+    assert_eq!(default_http_port(Network::Regtest), 28_802);
     assert_eq!(default_http_port(Network::Mainnet), 8_802);
-    let Ok(Command::Run(config)) = parse_args(args(&["--regtest", "--datadir", "data"])) else {
+    let Ok(Command::Run(config)) = parse_args(args(&["--testnet", "--datadir", "data"])) else {
         unreachable!("argumen sah");
     };
     assert_eq!(
         db_path(&config),
         PathBuf::from("data")
-            .join("regtest")
+            .join("testnet")
             .join("explorer.sqlite")
     );
     assert!(USAGE.contains("MOD-14"));
@@ -116,41 +116,37 @@ fn parses_help_version_and_run() {
     assert!(USAGE.contains("--http-bind <ip>"));
     assert!(USAGE.contains("--api-rate <n>"));
     assert!(USAGE.contains("--web-dir <folder>"));
+    assert!(USAGE.contains("--testnet"));
 }
 
 #[test]
 fn rejects_bad_arguments() {
-    let cases: [(&[&str], ArgError); 20] = [
+    let cases: [(&[&str], ArgError); 18] = [
         (&["--datadir", "x"], ArgError::MissingNetwork),
-        (&["--regtest"], ArgError::MissingDatadir),
+        (&["--testnet"], ArgError::MissingDatadir),
         (
-            &["--testnet", "--regtest", "--datadir", "x"],
-            ArgError::NetworkConflict,
-        ),
-        (&["--mainnet"], ArgError::NetworkUnavailable("mainnet")),
-        (
-            &["--regtest", "--datadir"],
+            &["--testnet", "--datadir"],
             ArgError::MissingValue("--datadir"),
         ),
         (
-            &["--regtest", "--datadir", "x", "--rpc-url", "--http-port"],
+            &["--testnet", "--datadir", "x", "--rpc-url", "--http-port"],
             ArgError::MissingValue("--rpc-url"),
         ),
         (
-            &["--regtest", "--datadir", "x", "--http-port", "70000"],
+            &["--testnet", "--datadir", "x", "--http-port", "70000"],
             ArgError::InvalidPort("70000".to_owned()),
         ),
         (
-            &["--regtest", "--regtest", "--datadir", "x"],
-            ArgError::Duplicate("--regtest"),
+            &["--testnet", "--testnet", "--datadir", "x"],
+            ArgError::Duplicate("--testnet"),
         ),
         (
-            &["--regtest", "--datadir", "x", "--datadir", "y"],
+            &["--testnet", "--datadir", "x", "--datadir", "y"],
             ArgError::Duplicate("--datadir"),
         ),
         (
             &[
-                "--regtest",
+                "--testnet",
                 "--datadir",
                 "x",
                 "--rpc-url",
@@ -161,12 +157,12 @@ fn rejects_bad_arguments() {
             ArgError::Duplicate("--rpc-url"),
         ),
         (
-            &["--regtest", "--datadir", "x", "--web-dir"],
+            &["--testnet", "--datadir", "x", "--web-dir"],
             ArgError::MissingValue("--web-dir"),
         ),
         (
             &[
-                "--regtest",
+                "--testnet",
                 "--datadir",
                 "x",
                 "--web-dir",
@@ -177,16 +173,16 @@ fn rejects_bad_arguments() {
             ArgError::Duplicate("--web-dir"),
         ),
         (
-            &["--regtest", "--datadir", "x", "--http-bind", "localhost"],
+            &["--testnet", "--datadir", "x", "--http-bind", "localhost"],
             ArgError::InvalidBind("localhost".to_owned()),
         ),
         (
-            &["--regtest", "--datadir", "x", "--http-bind"],
+            &["--testnet", "--datadir", "x", "--http-bind"],
             ArgError::MissingValue("--http-bind"),
         ),
         (
             &[
-                "--regtest",
+                "--testnet",
                 "--datadir",
                 "x",
                 "--http-bind",
@@ -197,16 +193,16 @@ fn rejects_bad_arguments() {
             ArgError::Duplicate("--http-bind"),
         ),
         (
-            &["--regtest", "--datadir", "x", "--api-rate", "4294967296"],
+            &["--testnet", "--datadir", "x", "--api-rate", "4294967296"],
             ArgError::InvalidRate("4294967296".to_owned()),
         ),
         (
-            &["--regtest", "--datadir", "x", "--api-rate"],
+            &["--testnet", "--datadir", "x", "--api-rate"],
             ArgError::MissingValue("--api-rate"),
         ),
         (
             &[
-                "--regtest",
+                "--testnet",
                 "--datadir",
                 "x",
                 "--api-rate",
@@ -216,46 +212,15 @@ fn rejects_bad_arguments() {
             ],
             ArgError::Duplicate("--api-rate"),
         ),
-        (&["--regtest", "--version"], ArgError::Exclusive),
+        (&["--testnet", "--version"], ArgError::Exclusive),
         (
-            &["--regtest", "--datadir", "x", "--foo"],
+            &["--testnet", "--datadir", "x", "--foo"],
             ArgError::Unknown("--foo".to_owned()),
         ),
     ];
     for (list, expected) in cases {
         assert_eq!(parse_args(args(list)), Err(expected), "{list:?}");
     }
-}
-
-#[test]
-fn parses_testnet() {
-    let Ok(Command::Run(config)) = parse_args(args(&["--testnet", "--datadir", "d"])) else {
-        unreachable!("argumen sah");
-    };
-    assert_eq!(
-        config,
-        Config {
-            network: Network::Testnet,
-            datadir: PathBuf::from("d"),
-            rpc_url: "http://127.0.0.1:18801".to_owned(),
-            http_bind: IpAddr::V4(Ipv4Addr::LOCALHOST),
-            http_port: 18_802,
-            api_rate: DEFAULT_API_RATE,
-            web_dir: None,
-            trust_proxy: false,
-            faucet_origin: None,
-        }
-    );
-    assert_eq!(default_rpc_url(Network::Testnet), "http://127.0.0.1:18801");
-    assert_eq!(
-        db_path(&config),
-        PathBuf::from("d").join("testnet").join("explorer.sqlite")
-    );
-    assert_eq!(
-        parse_args(args(&["--testnet", "--testnet", "--datadir", "d"])),
-        Err(ArgError::Duplicate("--testnet"))
-    );
-    assert!(USAGE.contains("--testnet"));
 }
 
 #[test]
@@ -278,7 +243,7 @@ fn parses_trust_proxy() {
     assert!(!config.trust_proxy);
     assert_eq!(
         parse_args(args(&[
-            "--regtest",
+            "--testnet",
             "--datadir",
             "d",
             "--trust-proxy",
@@ -294,7 +259,7 @@ fn parses_trust_proxy() {
 fn parses_faucet_origin() {
     let parse = |origin: &str| {
         parse_args(args(&[
-            "--regtest",
+            "--testnet",
             "--datadir",
             "d",
             "--faucet-origin",
@@ -302,9 +267,9 @@ fn parses_faucet_origin() {
         ]))
     };
     for origin in [
-        "https://demo-faucet.zevrigo.online",
-        "http://127.0.0.1:28805",
-        "http://node-faucet:28805",
+        "https://testnet-faucet.zevrigo.online",
+        "http://127.0.0.1:18805",
+        "http://node-faucet:18805",
     ] {
         let Ok(Command::Run(config)) = parse(origin) else {
             unreachable!("origin sah: {origin}");
@@ -312,7 +277,7 @@ fn parses_faucet_origin() {
         assert_eq!(config.faucet_origin.as_deref(), Some(origin));
     }
     for origin in [
-        "demo-faucet.zevrigo.online",
+        "testnet-faucet.zevrigo.online",
         "https://",
         "https://a.example/",
         "https://a.example/api",
@@ -332,7 +297,7 @@ fn parses_faucet_origin() {
     }
     assert_eq!(
         parse_args(args(&[
-            "--regtest",
+            "--testnet",
             "--datadir",
             "d",
             "--faucet-origin",

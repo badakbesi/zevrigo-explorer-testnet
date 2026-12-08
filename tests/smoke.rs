@@ -25,7 +25,7 @@ fn help_and_no_args_print_usage() {
         let stdout = String::from_utf8(out.stdout).unwrap();
         assert!(stdout.contains("zevrigo-explorer"));
         assert!(stdout.contains("MOD-14"));
-        assert!(stdout.contains("--regtest --datadir <folder>"));
+        assert!(stdout.contains("--testnet --datadir <folder>"));
         assert!(!stdout.contains("kerangka R0"));
     }
 }

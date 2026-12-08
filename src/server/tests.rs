@@ -93,7 +93,7 @@ fn http_server_answers_and_syncs_from_node() {
     let client = rt.block_on(async { RpcClient::new(&url) }).unwrap();
     let source = RpcSource::new(client, rt.handle().clone());
     let index = Indexer::open_in_memory(regtest_network_id().unwrap()).unwrap();
-    let shared = Arc::new(Shared::new(index, Network::Regtest));
+    let shared = Arc::new(Shared::new(index, Network::Testnet));
 
     let listener = rt
         .block_on(TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0))))
@@ -177,7 +177,7 @@ fn http_server_serves_web_files_and_api() {
     )
     .unwrap();
     let index = Indexer::open_in_memory(regtest_network_id().unwrap()).unwrap();
-    let shared = Arc::new(Shared::new(index, Network::Regtest));
+    let shared = Arc::new(Shared::new(index, Network::Testnet));
     let listener = rt
         .block_on(TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0))))
         .unwrap();
@@ -256,7 +256,7 @@ fn http_server_serves_web_files_and_api() {
 fn http_server_limits_api_requests_per_client() {
     let rt = Runtime::new().unwrap();
     let index = Indexer::open_in_memory(regtest_network_id().unwrap()).unwrap();
-    let shared = Arc::new(Shared::new(index, Network::Regtest));
+    let shared = Arc::new(Shared::new(index, Network::Testnet));
     let limits = Limits {
         client: Rate {
             per_second: 1,
@@ -333,7 +333,7 @@ fn client_ip_uses_proxy_header_only_from_loopback_with_option() {
 fn http_server_limits_each_visitor_behind_trusted_proxy() {
     let rt = Runtime::new().unwrap();
     let index = Indexer::open_in_memory(regtest_network_id().unwrap()).unwrap();
-    let shared = Arc::new(Shared::new(index, Network::Regtest));
+    let shared = Arc::new(Shared::new(index, Network::Testnet));
     let limits = Limits {
         client: Rate {
             per_second: 1,
@@ -375,9 +375,9 @@ fn http_server_allows_faucet_origin_only_for_web_pages() {
         "<!DOCTYPE html><script>self.__next_f=[]</script>",
     )
     .unwrap();
-    let origin = "https://demo-faucet.zevrigo.online";
+    let origin = "https://testnet-faucet.zevrigo.online";
     let index = Indexer::open_in_memory(regtest_network_id().unwrap()).unwrap();
-    let shared = Arc::new(Shared::new(index, Network::Regtest));
+    let shared = Arc::new(Shared::new(index, Network::Testnet));
     let listener = rt
         .block_on(TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0))))
         .unwrap();

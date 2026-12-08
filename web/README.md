@@ -16,13 +16,13 @@ per penerima di transaksi, maupun angka alokasi genesis. Pengguna memeriksa sald
 ```bash
 npm ci --ignore-scripts          # paket persis dari package-lock.json, tanpa skrip pasang
 npm run check                    # typecheck (tsc), uji (vitest), build (next build -> out/)
-npm run dev:mock                 # pratinjau dengan data Regtest tiruan, http://127.0.0.1:3000/
+npm run dev:mock                 # pratinjau dengan data Testnet tiruan, http://127.0.0.1:3000/
 ```
 
 Dari akar repo: `make web-check` (sama dengan dua perintah pertama). Hasil build disajikan program explorer:
 
 ```bash
-cargo run -p zevrigo-explorer -- --regtest --datadir ~/.zevrigo --web-dir apps/explorer/web/out
+cargo run -p zevrigo-explorer -- --testnet --datadir ~/.zevrigo --web-dir apps/explorer/web/out
 ```
 
 `npm run dev` tanpa data tiruan tidak punya API (static export tidak bisa meneruskan `/api`); pakai `dev:mock` untuk

@@ -3,13 +3,13 @@
 import React from 'react';
 import { Lock } from 'lucide-react';
 import { useApp } from '@/app/providers';
-import { REGTEST_EXPLORER_URL, TESTNET_EXPLORER_URL } from '@/lib/network-links';
+import { routes } from '@/lib/route';
 import { Button, Card, CardContent } from '@/components/ui/primitives';
 
 /**
- * Halaman "Mainnet belum diluncurkan" (bukan 404): mainnet tidak punya deployment sendiri, jadi entri Mainnet di
- * switcher header (semua deployment regtest dan testnet) mengarah ke SINI, rute internal `/mainnet-segera/`, bukan
- * ke subdomain eksternal yang belum ada (keputusan pencipta 30 November 2026).
+ * Halaman "Mainnet belum diluncurkan" (bukan 404): mainnet tidak punya deployment sendiri. Aplikasi ini
+ * (`zevrigo-explorer-testnet`) terkunci ke testnet saja (dipisah 1 Des 2026) dan tidak lagi punya switcher
+ * jaringan di header; rute ini tetap ada untuk tautan historis / `/mainnet-segera/` yang mungkin dibagikan.
  */
 export default function MainnetSegeraPage() {
   const { t } = useApp();
@@ -29,12 +29,9 @@ export default function MainnetSegeraPage() {
               {t('mainnetLockedBody')}
             </p>
           </div>
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+          <div className="pt-2 flex justify-center">
             <Button asChild>
-              <a href={TESTNET_EXPLORER_URL}>{t('mainnetLockedBackTestnet')}</a>
-            </Button>
-            <Button asChild variant="outline">
-              <a href={REGTEST_EXPLORER_URL}>{t('mainnetLockedBackRegtest')}</a>
+              <a href={routes.home()}>{t('mainnetLockedBackTestnet')}</a>
             </Button>
           </div>
         </CardContent>

@@ -10,7 +10,7 @@ export const id = {
   searchCommandTitle: 'Pencarian Cepat Penjelajah ZVRG',
   searchCommandEmpty: 'Ketik tinggi blok, block_id (64 hex), atau txid (64 hex) lalu tekan Enter.',
   searchQuickLinks: 'Navigasi Cepat',
-  searchSampleEntities: 'Contoh Entitas Regtest',
+  searchSampleEntities: 'Contoh Entitas Testnet',
   searchButton: 'Cari',
   themeToggleLight: 'Mode Terang',
   themeToggleDark: 'Mode Gelap',
@@ -224,16 +224,10 @@ export const id = {
   faucetErrRateLimited: 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.',
   faucetErrUnavailable: 'Layanan faucet sedang tidak bisa dihubungi atau bermasalah. Coba lagi nanti.',
 
-  // Network switcher (header) & halaman mainnet terkunci
-  networkSwitcherLabel: 'Jaringan',
-  networkSwitchRegtest: 'Regtest',
-  networkSwitchTestnet: 'Testnet',
-  networkSwitchMainnet: 'Mainnet',
-  networkSwitchMainnetLockedHint: 'Mainnet belum diluncurkan',
+  // Halaman mainnet terkunci (aplikasi ini terkunci ke testnet saja, tanpa switcher jaringan di header)
   mainnetLockedTitle: 'Mainnet belum diluncurkan',
-  mainnetLockedBody: 'Zevrigo Coin (ZVRG) masih di tahap testnet publik. Mainnet belum ada — belum ada explorer, faucet, maupun koin bernilai di jaringan ini. Jelajahi jaringan testnet atau regtest sementara menunggu.',
-  mainnetLockedBackTestnet: 'Buka explorer Testnet',
-  mainnetLockedBackRegtest: 'Buka explorer Regtest',
+  mainnetLockedBody: 'Zevrigo Coin (ZVRG) masih di tahap testnet publik. Mainnet belum ada — belum ada explorer, faucet, maupun koin bernilai di jaringan ini.',
+  mainnetLockedBackTestnet: 'Kembali ke beranda',
 } as const;
 
 export type DictionaryKey = keyof typeof id;

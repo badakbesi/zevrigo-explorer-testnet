@@ -1,10 +1,12 @@
 /**
- * Klien faucet (TSK-M54, `zevrigo-regtest faucet`). Dipakai oleh deployment faucet mana pun (regtest, testnet, dan
- * nanti mainnet): setiap jaringan punya HRP alamat sendiri (Bagian 8 `spesifikasi-format-v0.1.md`), lihat [`addressHrpForNetwork`].
+ * Klien faucet (TSK-M54). Aplikasi ini (`zevrigo-explorer-testnet`) terkunci ke testnet saja (dipisah 1 Des 2026),
+ * jadi `status.network` dari node yang dilayaninya akan selalu `testnet` — tapi `addressHrpForNetwork` tetap
+ * generik untuk semua jaringan (Bagian 8 `spesifikasi-format-v0.1.md`) karena ini fungsi validasi murni berbasis
+ * HRP, bukan keputusan arsitektur yang perlu dikunci.
  *
  * Halaman faucet memanggil layanan faucet di origin lain, URL-nya diberikan pemanggil (`faucetUrl`, dari
  * `status.faucet_url`, dihitung server dari `--faucet-origin` saat jalan, TSK-M72c -- BUKAN konstanta beku saat
- * build: satu image Docker lalu benar untuk regtest, testnet, atau mainnet mana pun). Program explorer mengizinkannya
+ * build, supaya origin faucet tetap benar jika dikonfigurasi ulang). Program explorer mengizinkannya
  * lewat `--faucet-origin` (kebijakan keamanan konten `connect-src`), dan layanan faucet hanya memberi kepala CORS
  * untuk origin explorer. Permintaan dikirim tanpa kuki dan tanpa referrer. Alamat diperiksa di sini (bech32m jenis 0)
  * agar salah ketik langsung terlihat, dengan HRP sesuai `network` faucet yang sedang dipanggil; layanan faucet tetap
@@ -179,8 +181,8 @@ async function faucetRequest<T>(
 }
 
 const MOCK_STATUS: FaucetStatus = {
-  network: 'regtest',
-  address: 'rzvrg1qgjknjtac9n0jv3gvy7ffr76l6pld4kms3nkwzf8kk3204yfqt2qs4jxn6k',
+  network: 'testnet',
+  address: 'tzvrg1qlycg5qvjtrp3qjf5f7zl382j9x6nrjz9sdhenvyxq8c3808qxmusgxrxjr',
   amount: '100000000000000000000',
   amount_zvrg: '100',
   balance: '9899999999999999999811',

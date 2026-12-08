@@ -73,18 +73,18 @@ function makeHex64(prefixTag: string, index: number): string {
 }
 
 /**
- * Deterministic Regtest bech32m address generator (`rzvrg1...`) using only valid bech32 charset:
+ * Deterministic Testnet bech32m address generator (`tzvrg1...`) using only valid bech32 charset:
  * `qpzry9x8gf2tvdw0s3jn54khce6mua7l`
  */
 const BECH32_CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
-function makeRegtestAddress(seed: number): string {
+function makeTestnetAddress(seed: number): string {
   let state = (seed * 1664525 + 1013904223) >>> 0;
   let body = '';
   for (let i = 0; i < 38; i++) {
     state = (Math.imul(state, 22695477) + 1) >>> 0;
     body += BECH32_CHARSET[state % BECH32_CHARSET.length];
   }
-  return `rzvrg1${body}`;
+  return `tzvrg1${body}`;
 }
 
 export const CHAIN_TIP_HEIGHT = 120;
@@ -104,10 +104,10 @@ const EMISSION_DIVISOR = 2_274_842n;
 const SLOW_START_BLOCKS = 10_080n;
 
 // Key addresses
-export const CREATOR_PRIMARY_ADDRESS = 'rzvrg1qpzry9x8gf2tvdw0s3jn54khce6mua7lqpzry9';
-export const CREATOR_RESERVE_ADDRESS = 'rzvrg1x8gf2tvdw0s3jn54khce6mua7lqpzry9x8gf2t';
-export const RECIPIENT_TRANSFER_ADDRESS = 'rzvrg1tvdw0s3jn54khce6mua7lqpzry9x8gf2tvdw0s';
-export const MINER_POOL_ADDRESS = 'rzvrg1s3jn54khce6mua7lqpzry9x8gf2tvdw0s3jn54';
+export const CREATOR_PRIMARY_ADDRESS = 'tzvrg1qpzry9x8gf2tvdw0s3jn54khce6mua7lqpzry9';
+export const CREATOR_RESERVE_ADDRESS = 'tzvrg1x8gf2tvdw0s3jn54khce6mua7lqpzry9x8gf2t';
+export const RECIPIENT_TRANSFER_ADDRESS = 'tzvrg1tvdw0s3jn54khce6mua7lqpzry9x8gf2tvdw0s';
+export const MINER_POOL_ADDRESS = 'tzvrg1s3jn54khce6mua7lqpzry9x8gf2tvdw0s3jn54';
 
 // Key mempool txids (including one highlighted pending txid for easy testing)
 export const MEMPOOL_ONLY_TXID =
@@ -234,7 +234,7 @@ function buildMockChain(): BuiltChain {
       txsByHash.set(genesisTxid, genesisTx);
     } else {
       const minerReward = subsidyQuanta + blockFees;
-      const minerAddress = h % 3 === 0 ? MINER_POOL_ADDRESS : makeRegtestAddress(h);
+      const minerAddress = h % 3 === 0 ? MINER_POOL_ADDRESS : makeTestnetAddress(h);
       const coinbaseTx: FullTx = {
         txid: coinbaseTxid,
         block_id: blockId,
@@ -490,7 +490,7 @@ export function getMockStatus(override = getActiveMockOverride()): Status {
 
   if (override === 'notready') {
     return {
-      network: 'regtest',
+      network: 'testnet',
       indexed_height: null,
       indexed_block_id: null,
       node_height: CHAIN_TIP_HEIGHT,
@@ -499,13 +499,13 @@ export function getMockStatus(override = getActiveMockOverride()): Status {
       mempool_count: MEMPOOL_TXIDS.length,
       index_error: null,
       last_error: null,
-      faucet_url: 'https://demo-faucet.zevrigo.online/api/v1/faucet',
+      faucet_url: 'https://testnet-faucet.zevrigo.online/api/v1/faucet',
     };
   }
 
   if (override === 'indexerror') {
     return {
-      network: 'regtest',
+      network: 'testnet',
       indexed_height: CHAIN_TIP_HEIGHT,
       indexed_block_id: tipBlock.block_id,
       node_height: CHAIN_TIP_HEIGHT + 1,
@@ -515,12 +515,12 @@ export function getMockStatus(override = getActiveMockOverride()): Status {
       index_error:
         'block 121 coinbase subsidy 99000000000000000000 exceeds scheduled maximum 527683437064662497',
       last_error: null,
-      faucet_url: 'https://demo-faucet.zevrigo.online/api/v1/faucet',
+      faucet_url: 'https://testnet-faucet.zevrigo.online/api/v1/faucet',
     };
   }
 
   return {
-    network: 'regtest',
+    network: 'testnet',
     indexed_height: CHAIN_TIP_HEIGHT,
     indexed_block_id: tipBlock.block_id,
     node_height: CHAIN_TIP_HEIGHT,
@@ -529,7 +529,7 @@ export function getMockStatus(override = getActiveMockOverride()): Status {
     mempool_count: MEMPOOL_TXIDS.length,
     index_error: null,
     last_error: null,
-    faucet_url: 'https://demo-faucet.zevrigo.online/api/v1/faucet',
+    faucet_url: 'https://testnet-faucet.zevrigo.online/api/v1/faucet',
   };
 }
 

@@ -9,8 +9,8 @@ use crate::test_support::{Chain, Fault, genesis_output, out, spend};
 
 const FEE: u128 = 1_000;
 
-/// Alamat regtest bech32m yang sah bentuknya (untuk memastikan alamat tidak pernah dicari).
-const SOME_ADDRESS: &str = "rzvrg1qpzry9x8gf2tvdw0s3jn54khce6mua7lqpzry9x8gf2tvdw0s3jn54khce6";
+/// Alamat testnet bech32m yang sah bentuknya (untuk memastikan alamat tidak pernah dicari).
+const SOME_ADDRESS: &str = "tzvrg1qpzry9x8gf2tvdw0s3jn54khce6mua7lqpzry9x8gf2tvdw0s3jn54khce6";
 
 /// Kunci yang tidak boleh muncul di jawaban mana pun (DEC-28).
 const HIDDEN_KEYS: [&str; 9] = [
@@ -72,7 +72,7 @@ fn call_with_faucet(
     let response = respond(
         index,
         sync,
-        Network::Regtest,
+        Network::Testnet,
         method,
         path,
         query,
@@ -111,7 +111,7 @@ fn api_serves_indexed_chain() {
     let quanta = |value: u128| value.to_string();
 
     let status = get(&index, "/api/v1/status");
-    assert_eq!(status["network"], "regtest");
+    assert_eq!(status["network"], "testnet");
     assert_eq!(status["indexed_height"], 3);
     assert_eq!(status["indexed_block_id"], hex(chain.id(3)));
     assert_eq!(status["node_height"], Value::Null);
@@ -367,8 +367,8 @@ fn api_rejects_bad_requests_and_reports_status() {
 }
 
 /// `faucet_url` di `/status` segaris dengan `faucet_origin` saat ini (opsi `--faucet-origin`, TSK-M72c): dihitung
-/// setiap permintaan, bukan konstanta beku saat build web, sehingga satu image Docker menjawab benar untuk regtest,
-/// testnet, atau mainnet mana pun yang menjalankannya.
+/// setiap permintaan, bukan konstanta beku saat build web (aplikasi ini terkunci ke testnet saja, dipisah 1 Des
+/// 2026 — tapi nilainya tetap dihitung dari argumen jalan, bukan diasumsikan statis).
 #[test]
 fn status_reports_faucet_url_from_current_origin() {
     let index = Indexer::open_in_memory(regtest_network_id().unwrap()).unwrap();
@@ -377,20 +377,7 @@ fn status_reports_faucet_url_from_current_origin() {
     let (_, no_origin) = call(&index, &none, "GET", "/api/v1/status", None);
     assert_eq!(no_origin["faucet_url"], Value::Null);
 
-    let (_, regtest) = call_with_faucet(
-        &index,
-        &none,
-        "GET",
-        "/api/v1/status",
-        None,
-        Some("https://demo-faucet.zevrigo.online"),
-    );
-    assert_eq!(
-        regtest["faucet_url"],
-        "https://demo-faucet.zevrigo.online/api/v1/faucet"
-    );
-
-    let (_, testnet) = call_with_faucet(
+    let (_, first) = call_with_faucet(
         &index,
         &none,
         "GET",
@@ -399,7 +386,20 @@ fn status_reports_faucet_url_from_current_origin() {
         Some("https://testnet-faucet.zevrigo.online"),
     );
     assert_eq!(
-        testnet["faucet_url"],
+        first["faucet_url"],
         "https://testnet-faucet.zevrigo.online/api/v1/faucet"
+    );
+
+    let (_, changed) = call_with_faucet(
+        &index,
+        &none,
+        "GET",
+        "/api/v1/status",
+        None,
+        Some("http://127.0.0.1:18805"),
+    );
+    assert_eq!(
+        changed["faucet_url"],
+        "http://127.0.0.1:18805/api/v1/faucet"
     );
 }

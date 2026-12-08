@@ -1,15 +1,15 @@
-# Aplikasi Zevrigo Explorer untuk Windows dan Android (TSK-M69, RENCANA_T11; pencipta 20 November 2026: cara A, jendela ke
-# explorer publik, di repo explorer). Workspace Cargo sendiri dengan Cargo.lock sendiri, terpisah dari program explorer di akar
-# repo: Cargo.lock akar, paket Docker, dan CI explorer tidak berubah. Aturan lint, toolchain (rust-toolchain.toml akar), dan
-# larangan sama dengan repo ini.
+# Aplikasi Zevrigo Explorer TESTNET untuk Windows dan Android (TSK-M69, RENCANA_T11; DIPISAH jadi aplikasi mandiri
+# 1 Des 2026 malam, atas instruksi pencipta). Workspace Cargo sendiri dengan Cargo.lock sendiri, terpisah dari
+# program explorer di akar repo: Cargo.lock akar, paket Docker, dan CI explorer tidak berubah. Aturan lint,
+# toolchain (rust-toolchain.toml akar), dan larangan sama dengan repo ini.
 [package]
 name = "zevrigo-explorer-app"
-version = "0.1.2"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.99.0"
 publish = false
 license = "MIT OR Apache-2.0"
-description = "Aplikasi Zevrigo Explorer (Windows dan Android): jendela Tauri 2 ke explorer publik demo regtest"
+description = "Aplikasi Zevrigo Explorer TESTNET (Windows dan Android): jendela Tauri 2 ke explorer publik testnet, tanpa switcher jaringan"
 
 # Pustaka untuk Android (Tauri mobile memuat cdylib lewat JNI; staticlib untuk iOS nanti), program desktop memanggil pustaka
 # yang sama. Nama berbeda dari program agar berkas hasil build tidak bentrok di Windows (pola MOD-15).

@@ -12,7 +12,7 @@ export const en: Dictionary = {
   searchCommandTitle: 'ZVRG Explorer Quick Search',
   searchCommandEmpty: 'Type a block height, block_id (64 hex), or txid (64 hex) and press Enter.',
   searchQuickLinks: 'Quick Navigation',
-  searchSampleEntities: 'Sample Regtest Entities',
+  searchSampleEntities: 'Sample Testnet Entities',
   searchButton: 'Search',
   themeToggleLight: 'Light Mode',
   themeToggleDark: 'Dark Mode',
@@ -226,14 +226,8 @@ export const en: Dictionary = {
   faucetErrRateLimited: 'Too many requests. Wait a moment and try again.',
   faucetErrUnavailable: 'The faucet service is unreachable or having problems. Try again later.',
 
-  // Network switcher (header) & locked mainnet page
-  networkSwitcherLabel: 'Network',
-  networkSwitchRegtest: 'Regtest',
-  networkSwitchTestnet: 'Testnet',
-  networkSwitchMainnet: 'Mainnet',
-  networkSwitchMainnetLockedHint: 'Mainnet has not launched yet',
+  // Locked mainnet page (this app is locked to testnet only, no network switcher in the header)
   mainnetLockedTitle: 'Mainnet has not launched yet',
-  mainnetLockedBody: 'Zevrigo Coin (ZVRG) is still in public testnet. Mainnet does not exist yet — there is no explorer, faucet, or coin of value on this network. Explore the testnet or regtest network in the meantime.',
-  mainnetLockedBackTestnet: 'Open Testnet explorer',
-  mainnetLockedBackRegtest: 'Open Regtest explorer',
+  mainnetLockedBody: 'Zevrigo Coin (ZVRG) is still in public testnet. Mainnet does not exist yet — there is no explorer, faucet, or coin of value on this network.',
+  mainnetLockedBackTestnet: 'Back to home',
 };

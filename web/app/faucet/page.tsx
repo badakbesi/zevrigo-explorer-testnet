@@ -36,8 +36,8 @@ type SubmitState =
 export default function FaucetPage() {
   const { lang, t } = useApp();
   // `faucet_url` datang dari /status node (dihitung server dari --faucet-origin saat jalan, TSK-M72c) — bukan
-  // konstanta beku saat build, sehingga halaman ini otomatis benar untuk regtest/testnet/mainnet mana pun yang
-  // sedang dilayani node ini, tanpa build terpisah per jaringan.
+  // konstanta beku saat build. Aplikasi ini terkunci ke testnet saja (dipisah 1 Des 2026), jadi nilainya akan
+  // selalu mengarah ke faucet testnet begitu node selesai sinkron.
   const { data: nodeStatus } = usePoll(() => fetchStatus(), []);
   const faucetUrl = nodeStatus?.faucet_url ?? null;
   const fetcher = useCallback(() => fetchFaucetStatus(faucetUrl), [faucetUrl]);
@@ -47,9 +47,9 @@ export default function FaucetPage() {
   const [address, setAddress] = useState('');
   const [submit, setSubmit] = useState<SubmitState>({ kind: 'idle' });
 
-  // HRP (dan jadi validasi alamat) ikut jaringan faucet yang sedang dipanggil, bukan tetap regtest (TSK-M72b).
-  const network = status?.network ?? 'regtest';
-  const hrp = addressHrpForNetwork(network) ?? 'rzvrg';
+  // HRP (dan jadi validasi alamat) ikut jaringan faucet yang sedang dipanggil, bukan tetap diasumsikan (TSK-M72b).
+  const network = status?.network ?? 'testnet';
+  const hrp = addressHrpForNetwork(network) ?? 'tzvrg';
   const addressLooksValid = isValidFaucetAddress(address, network);
   const showAddressHint = address.trim().length > 0 && !addressLooksValid;
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zevrigo Explorer",
-  "version": "0.1.2",
-  "identifier": "com.zevrigo.explorer",
+  "productName": "Zevrigo Explorer Testnet",
+  "version": "0.1.0",
+  "identifier": "com.zevrigo.explorer.testnet",
   "build": {
     "frontendDist": "../dist"
   },
@@ -10,8 +10,8 @@
     "windows": [
       {
         "label": "main",
-        "title": "Zevrigo Explorer",
-        "url": "https://demo-explorer.zevrigo.online/",
+        "title": "Zevrigo Explorer Testnet",
+        "url": "https://testnet-explorer.zevrigo.online/",
         "create": false,
         "width": 1280,
         "height": 860,
@@ -31,7 +31,7 @@
     "licenseFile": "PRIVASI-DAN-LISENSI.txt",
     "homepage": "https://github.com/badakbesi/zevrigo-explorer",
     "copyright": "Pembuat Zevrigo, MIT OR Apache-2.0",
-    "shortDescription": "Zevrigo Explorer (ZVRG), jaringan demo regtest",
+    "shortDescription": "Zevrigo Explorer (ZVRG), jaringan testnet",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

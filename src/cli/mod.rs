@@ -15,19 +15,17 @@ pub const USAGE: &str = concat!(
     "zevrigo-explorer (MOD-14): indexer dan API explorer Zevrigo Coin\n",
     "\n",
     "Pemakaian:\n",
-    "  zevrigo-explorer --regtest --datadir <folder> [--rpc-url <url>] [--http-bind <ip>] [--http-port <port>]\n",
+    "  zevrigo-explorer --testnet --datadir <folder> [--rpc-url <url>] [--http-bind <ip>] [--http-port <port>]\n",
     "                       [--api-rate <n>] [--web-dir <folder>] [--trust-proxy] [--faucet-origin <origin>]\n",
-    "  zevrigo-explorer --testnet --datadir <folder> [opsi yang sama]\n",
     "  zevrigo-explorer --help | --version\n",
     "\n",
     "Opsi:\n",
-    "  --regtest           jaringan regtest\n",
-    "  --testnet           jaringan testnet (mainnet diluncurkan sesudah testnet)\n",
+    "  --testnet           jaringan testnet (aplikasi ini terkunci ke testnet saja, dipisah 1 Des 2026)\n",
     "  --datadir <folder>  folder data; indeks disimpan di <folder>/<jaringan>/explorer.sqlite\n",
-    "  --rpc-url <url>     node JSON-RPC (bawaan regtest http://127.0.0.1:28801, testnet http://127.0.0.1:18801)\n",
+    "  --rpc-url <url>     node JSON-RPC (bawaan http://127.0.0.1:18801)\n",
     "  --http-bind <ip>    alamat dengar API HTTP (bawaan 127.0.0.1); alamat lain hanya di dalam container atau di\n",
     "                      belakang reverse proxy dengan batas laju (TSK-M33)\n",
-    "  --http-port <port>  port API HTTP (bawaan regtest 28802, testnet 18802; 0 = port bebas)\n",
+    "  --http-port <port>  port API HTTP (bawaan 18802; 0 = port bebas)\n",
     "  --api-rate <n>      batas laju API: n permintaan per detik per klien, kapasitas 4n; semua klien 20n per detik\n",
     "                      (bawaan 10; 0 = tanpa batas). Jawaban di atas batas: 429 rate_limited\n",
     "  --web-dir <folder>  antarmuka web hasil build apps/explorer/web (folder out); tanpa opsi ini hanya API\n",
@@ -58,7 +56,7 @@ pub enum Command {
 /// Konfigurasi explorer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Config {
-    /// Jaringan: regtest atau testnet.
+    /// Jaringan: hanya testnet (aplikasi ini terkunci ke testnet saja).
     pub network: Network,
     /// Folder data.
     pub datadir: PathBuf,
@@ -103,15 +101,9 @@ pub enum ArgError {
     /// `--faucet-origin` bukan origin `http(s)://nama[:port]`.
     #[error("origin faucet tidak sah (contoh: https://demo-faucet.zevrigo.online): {0}")]
     InvalidOrigin(String),
-    /// Jaringan belum tersedia.
-    #[error("jaringan {0} belum tersedia (mainnet diluncurkan sesudah testnet)")]
-    NetworkUnavailable(&'static str),
     /// Jaringan tidak dipilih.
-    #[error("jaringan wajib dipilih: --regtest atau --testnet")]
+    #[error("jaringan wajib dipilih: --testnet")]
     MissingNetwork,
-    /// Lebih dari satu jaringan dipilih.
-    #[error("hanya satu jaringan boleh dipilih: --regtest atau --testnet")]
-    NetworkConflict,
     /// Folder data tidak diisi.
     #[error("folder data wajib diisi: --datadir <folder>")]
     MissingDatadir,
@@ -166,20 +158,13 @@ fn value_of(
     }
 }
 
-/// Mencatat pilihan jaringan dari `flag`. Opsi yang sama dua kali atau dua jaringan berbeda ditolak.
-fn choose_network(
-    slot: &mut Option<Network>,
-    chosen: Network,
-    flag: &'static str,
-) -> Result<(), ArgError> {
-    match *slot {
-        Some(previous) if previous == chosen => Err(ArgError::Duplicate(flag)),
-        Some(_) => Err(ArgError::NetworkConflict),
-        None => {
-            *slot = Some(chosen);
-            Ok(())
-        }
+/// Mencatat pilihan `--testnet` (satu-satunya jaringan yang didukung aplikasi ini). Opsi yang disebut dua kali ditolak.
+fn choose_network(slot: &mut Option<Network>) -> Result<(), ArgError> {
+    if slot.is_some() {
+        return Err(ArgError::Duplicate("--testnet"));
     }
+    *slot = Some(Network::Testnet);
+    Ok(())
 }
 
 /// Membaca argumen (tanpa nama program). Tanpa argumen sama dengan `--help`.
@@ -207,9 +192,7 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<Command, Ar
     let mut iter = args.into_iter();
     while let Some(arg) = iter.next() {
         match arg.as_str() {
-            "--regtest" => choose_network(&mut network, Network::Regtest, "--regtest")?,
-            "--testnet" => choose_network(&mut network, Network::Testnet, "--testnet")?,
-            "--mainnet" => return Err(ArgError::NetworkUnavailable("mainnet")),
+            "--testnet" => choose_network(&mut network)?,
             "--datadir" => {
                 if datadir.is_some() {
                     return Err(ArgError::Duplicate("--datadir"));

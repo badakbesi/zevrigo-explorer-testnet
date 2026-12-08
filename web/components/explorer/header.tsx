@@ -12,14 +12,12 @@ import {
   Cpu,
   Globe,
   LayoutDashboard,
-  Lock,
   Menu,
   Moon,
   RefreshCw,
   Search,
   ShieldCheck,
   Sun,
-  Waypoints,
   X,
 } from 'lucide-react';
 import { useApp } from '@/app/providers';
@@ -28,9 +26,8 @@ import { fetchStatus } from '@/lib/api';
 import { formatInt } from '@/lib/amount';
 import { USE_MOCK } from '@/lib/config';
 import { getSampleShowcaseIds } from '@/lib/mock';
-import { REGTEST_EXPLORER_URL, TESTNET_EXPLORER_URL } from '@/lib/network-links';
 import { routes, truncateMiddle } from '@/lib/route';
-import { Alert, Button, Input, Tooltip } from '@/components/ui/primitives';
+import { Alert, Button, Input } from '@/components/ui/primitives';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   DropdownMenu,
@@ -99,17 +96,12 @@ export function ExplorerShell({ children }: { children: React.ReactNode }) {
     },
   ];
 
-  const networkName = (status?.network ?? 'regtest').toUpperCase();
+  const networkName = (status?.network ?? 'testnet').toUpperCase();
   const showcase = getSampleShowcaseIds();
 
-  // Switcher jaringan (header): setiap jaringan adalah DEPLOYMENT LAIN (subdomain lain, DEC-26/28), bukan pilihan
-  // origin API di app yang sama — lihat lib/network-links.ts. Mainnet belum ada deployment-nya, jadi mengarah ke
-  // halaman internal `/mainnet-segera/`, bukan subdomain eksternal.
-  const networkSwitchItems = [
-    { key: 'REGTEST', label: t('networkSwitchRegtest'), href: REGTEST_EXPLORER_URL, external: true, locked: false },
-    { key: 'TESTNET', label: t('networkSwitchTestnet'), href: TESTNET_EXPLORER_URL, external: true, locked: false },
-    { key: 'MAINNET', label: t('networkSwitchMainnet'), href: routes.mainnetLocked(), external: false, locked: true },
-  ] as const;
+  // Badge jaringan (header): statis "TESTNET". Aplikasi ini (`zevrigo-explorer-testnet`) terkunci ke testnet saja
+  // (dipisah 1 Des 2026) — tanpa switcher jaringan, karena regtest/testnet/mainnet masing-masing adalah proyek dan
+  // deployment sendiri sekarang, bukan satu app dengan pilihan jaringan saat pakai.
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/60 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
@@ -134,16 +126,7 @@ export function ExplorerShell({ children }: { children: React.ReactNode }) {
             >
               /
             </span>
-            <span
-              className={cn(
-                'hidden sm:inline font-mono text-[11px] font-semibold tracking-wider uppercase',
-                networkName === 'MAINNET'
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : networkName === 'TESTNET'
-                  ? 'text-rose-700 dark:text-rose-400'
-                  : 'text-amber-700 dark:text-amber-400'
-              )}
-            >
+            <span className="hidden sm:inline font-mono text-[11px] font-semibold tracking-wider uppercase text-rose-700 dark:text-rose-400">
               {networkName}
             </span>
           </div>
@@ -198,50 +181,6 @@ export function ExplorerShell({ children }: { children: React.ReactNode }) {
             >
               <Search className="h-4 w-4" />
             </Button>
-
-            {/* Network Switcher (Regtest / Testnet / Mainnet) */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t('networkSwitcherLabel')}
-                  title={t('networkSwitcherLabel')}
-                  className="h-8 w-8"
-                >
-                  <Waypoints className="h-3.5 w-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {networkSwitchItems.map((item) => (
-                  <DropdownMenuItem
-                    key={item.key}
-                    asChild
-                    className={cn(
-                      networkName === item.key &&
-                        (item.key === 'TESTNET'
-                          ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 font-semibold'
-                          : 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold')
-                    )}
-                  >
-                    {item.external ? (
-                      <a href={item.href}>
-                        <span className="flex-1">{item.label}</span>
-                      </a>
-                    ) : (
-                      <Link href={item.href}>
-                        <span className="flex-1">{item.label}</span>
-                        {item.locked && (
-                          <Tooltip content={t('networkSwitchMainnetLockedHint')}>
-                            <Lock className="h-3 w-3 text-slate-400" />
-                          </Tooltip>
-                        )}
-                      </Link>
-                    )}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
 
             {/* Language Switcher (ID / EN) */}
             <DropdownMenu>
@@ -534,47 +473,8 @@ export function ExplorerShell({ children }: { children: React.ReactNode }) {
             </Button>
           </SheetClose>
         </div>
-        <div
-          className={cn(
-            'mt-3 font-mono text-[11px] font-semibold tracking-wider uppercase',
-            networkName === 'MAINNET'
-              ? 'text-emerald-700 dark:text-emerald-400'
-              : networkName === 'TESTNET'
-              ? 'text-rose-700 dark:text-rose-400'
-              : 'text-amber-700 dark:text-amber-400'
-          )}
-        >
+        <div className="mt-3 font-mono text-[11px] font-semibold tracking-wider uppercase text-rose-700 dark:text-rose-400">
           {networkName}
-        </div>
-
-        {/* Network Switcher (mobile) */}
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {networkSwitchItems.map((item) => {
-            const active = networkName === item.key;
-            const pillClass = cn(
-              'inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors',
-              active
-                ? item.key === 'TESTNET'
-                  ? 'border-rose-600 dark:border-rose-400 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300'
-                  : 'border-teal-600 dark:border-teal-400 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300'
-                : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-            );
-            return item.external ? (
-              <a key={item.key} href={item.href} className={pillClass}>
-                {item.label}
-              </a>
-            ) : (
-              <Link
-                key={item.key}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={pillClass}
-              >
-                {item.label}
-                {item.locked && <Lock className="h-3 w-3 text-slate-400" />}
-              </Link>
-            );
-          })}
         </div>
 
         <nav className="mt-4 flex flex-col gap-1">

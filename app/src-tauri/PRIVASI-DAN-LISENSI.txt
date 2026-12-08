@@ -1,13 +1,13 @@
-ZEVRIGO EXPLORER 0.1 (APLIKASI) - KEBIJAKAN PRIVASI DAN LISENSI
+ZEVRIGO EXPLORER TESTNET 0.1 (APLIKASI) - KEBIJAKAN PRIVASI DAN LISENSI
 (English below)
 
 1. Jaringan demo
-Aplikasi ini menampilkan explorer jaringan demo regtest Zevrigo, untuk belajar. Koin di
+Aplikasi ini menampilkan explorer jaringan demo testnet Zevrigo, untuk belajar. Koin di
 jaringan demo tidak bernilai, tidak bisa dijual, dan bisa hilang kapan saja saat jaringan
 di-reset. Ini bukan penawaran investasi.
 
 2. Data
-Aplikasi ini adalah jendela ke explorer resmi https://demo-explorer.zevrigo.online.
+Aplikasi ini adalah jendela ke explorer resmi https://testnet-explorer.zevrigo.online.
 Aplikasi sendiri tidak menyimpan, tidak mengirim analitik atau telemetri, dan tidak membaca berkas,
 kamera, atau data lain di perangkat ini. Halaman explorer tidak punya akses ke perangkat.
 
@@ -17,7 +17,7 @@ kuki dan analitik. Halaman faucet mengirim alamat yang Anda isi ke layanan fauce
 Cloudflare memproses lalu lintas menurut kebijakan privasinya sendiri:
 https://www.cloudflare.com/privacypolicy/
 
-Aplikasi hanya membuka halaman di https://demo-explorer.zevrigo.online; tautan ke situs
+Aplikasi hanya membuka halaman di https://testnet-explorer.zevrigo.online; tautan ke situs
 lain tidak dibuka.
 
 3. Lisensi
@@ -27,15 +27,15 @@ Perangkat lunak ini disediakan "apa adanya", tanpa jaminan apa pun.
 
 ------------------------------------------------------------------------------------
 
-ZEVRIGO EXPLORER 0.1 (APP) - PRIVACY POLICY AND LICENSE
+ZEVRIGO EXPLORER TESTNET 0.1 (APP) - PRIVACY POLICY AND LICENSE
 
 1. Demo network
-This app shows the explorer of the Zevrigo regtest demo network, for learning. Coins on
+This app shows the explorer of the Zevrigo testnet demo network, for learning. Coins on
 the demo network have no value, cannot be sold, and can disappear at any time when the
 network is reset. This is not an investment offer.
 
 2. Data
-This app is a window to the official explorer https://demo-explorer.zevrigo.online.
+This app is a window to the official explorer https://testnet-explorer.zevrigo.online.
 The app itself stores nothing, sends no analytics or telemetry, and does not read files, the
 camera, or other data on this device. The explorer pages have no access to the device.
 
@@ -45,7 +45,7 @@ analytics. The faucet page sends the address you enter to the demo faucet servic
 Cloudflare processes traffic under its own privacy policy:
 https://www.cloudflare.com/privacypolicy/
 
-The app only opens pages on https://demo-explorer.zevrigo.online; links to other sites
+The app only opens pages on https://testnet-explorer.zevrigo.online; links to other sites
 are not opened.
 
 3. License

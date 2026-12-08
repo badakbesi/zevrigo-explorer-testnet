@@ -1,29 +1,29 @@
-//! Aplikasi Zevrigo Explorer untuk Windows dan Android (TSK-M69, RENCANA_T11, pencipta 20 November 2026: cara A).
+//! Aplikasi Zevrigo Explorer TESTNET untuk Windows dan Android (TSK-M69, RENCANA_T11; DIPISAH dari varian regtest
+//! 1 Des 2026 malam, atas instruksi pencipta -- "semua akan kita buat terpisah"). Lihat
+//! `ai_advisory_hub/TUJUAN_PEMISAHAN_JARINGAN.md` untuk latar belakang pemisahan.
 //!
-//! Satu jendela Tauri 2 yang membuka explorer publik [`EXPLORER_URL`] (program MOD-14 di VPS, data dari jaringan demo regtest).
-//! Aplikasi tidak menyimpan dan tidak mengirim data sendiri, dan tidak punya perintah IPC: halaman explorer adalah halaman web
-//! biasa tanpa akses ke perangkat (tanpa capabilities). Jendela hanya boleh berpindah ke halaman di salah satu origin explorer
-//! resmi yang terdaftar di [`EXPLORER_HOSTS`] ([`allowed_url`]) -- regtest (bawaan saat dibuka) DAN testnet, karena switcher
-//! jaringan di halaman explorer (header, 30 Nov 2026) menautkan ke subdomain testnet sebagai deployment terpisah
-//! (RENCANA_EXPLORER_MULTI_NETWORK.md). Sebelum perbaikan ini (TSK-M69b) switcher ke Testnet diam-diam diblokir -- jendela
-//! tetap di halaman semula tanpa pesan galat. Tautan ke situs LAIN (bukan explorer resmi) tetap tidak dibuka.
+//! Satu jendela Tauri 2 yang membuka explorer publik TESTNET [`EXPLORER_URL`] saja -- TANPA switcher jaringan (beda
+//! dari rancangan 0.1.2 yang sempat menggabungkan regtest+testnet di satu aplikasi). Aplikasi tidak menyimpan dan
+//! tidak mengirim data sendiri, dan tidak punya perintah IPC: halaman explorer adalah halaman web biasa tanpa akses
+//! ke perangkat (tanpa capabilities). Navigasi ke host lain (termasuk demo-explorer.zevrigo.online/regtest) ditolak.
 //! Tanpa internet, jendela menampilkan halaman galat WebView.
+//!
+//! **CATATAN STATUS (1 Des 2026):** rute tunnel Cloudflare untuk `testnet-explorer.zevrigo.online` BELUM dipasang
+//! per RENCANA_TESTNET.md (hanya `testnet-seed-p2p*` yang sudah hidup) -- aplikasi ini akan menampilkan halaman
+//! galat WebView sampai rute itu dipasang dan layanan explorer testnet (profile `testnet-pusat`) benar-benar
+//! berjalan di VPS demo. Lihat `zevrigo_lab/testnet/zevrigo-testnet/README.md`.
 //!
 //! - Desktop: program `zevrigo-explorer-app` (`main.rs`) memanggil [`try_run`].
 //! - Android: titik masuk aplikasi adalah [`run`] (atribut `tauri::mobile_entry_point`).
 
 #![forbid(unsafe_code)]
 
-/// Host explorer publik yang diizinkan (`SUMBER_RESMI.md` repo inti, domain resmi `zevrigo.online`, DEC-42): regtest
-/// (jendela dibuka di sini, [`EXPLORER_URL`]) dan testnet (tujuan switcher jaringan). Mainnet belum punya deployment,
-/// jadi tidak ada di daftar ini -- switcher mainnet mengarah ke halaman internal `/mainnet-segera/`, origin yang sama.
-pub const EXPLORER_HOSTS: &[&str] = &[
-    "demo-explorer.zevrigo.online",
-    "testnet-explorer.zevrigo.online",
-];
+/// Host explorer publik yang diizinkan untuk varian TESTNET. HANYA SATU host -- lihat varian REGTEST terpisah di
+/// `zevrigo_lab/regtest/zevrigo-explorer-regtest/`.
+pub const EXPLORER_HOSTS: &[&str] = &["testnet-explorer.zevrigo.online"];
 
 /// Halaman awal jendela, sama dengan `app.windows[0].url` di `tauri.conf.json`.
-pub const EXPLORER_URL: &str = "https://demo-explorer.zevrigo.online/";
+pub const EXPLORER_URL: &str = "https://testnet-explorer.zevrigo.online/";
 
 /// Apakah jendela boleh membuka `url`: hanya `https` ke salah satu [`EXPLORER_HOSTS`] di port bawaan, tanpa nama pengguna
 /// atau password di tautan. Navigasi lain (situs lain, `http`, skema lain) ditolak dan jendela tetap di halaman sekarang.
@@ -54,7 +54,7 @@ pub fn try_run() -> Result<(), tauri::Error> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if let Err(error) = try_run() {
-        eprintln!("zevrigo-explorer-app: {error}");
+        eprintln!("zevrigo-explorer-app-testnet: {error}");
     }
 }
 
@@ -82,27 +82,26 @@ mod tests {
     }
 
     #[test]
-    fn only_https_explorer_origin_is_allowed() {
+    fn only_https_testnet_explorer_origin_is_allowed() {
         for ok in [
             EXPLORER_URL,
-            "https://demo-explorer.zevrigo.online/tx/?id=abab",
-            "https://demo-explorer.zevrigo.online:443/faucet/",
-            "https://DEMO-EXPLORER.zevrigo.online/block/?h=1",
-            "https://testnet-explorer.zevrigo.online/",
-            "https://testnet-explorer.zevrigo.online/mainnet-segera/",
-            "https://TESTNET-EXPLORER.zevrigo.online/faucet/",
+            "https://testnet-explorer.zevrigo.online/tx/?id=abab",
+            "https://testnet-explorer.zevrigo.online:443/faucet/",
+            "https://TESTNET-EXPLORER.zevrigo.online/block/?h=1",
         ] {
             assert!(allowed(ok), "{ok}");
         }
         for bad in [
-            "http://demo-explorer.zevrigo.online/",
-            "https://demo-explorer.zevrigo.online:8443/",
-            "https://demo-faucet.zevrigo.online/api/v1/faucet",
+            "http://testnet-explorer.zevrigo.online/",
+            "https://testnet-explorer.zevrigo.online:8443/",
+            "https://testnet-faucet.zevrigo.online/api/v1/faucet",
             "https://zevrigo.online/",
-            "https://demo-explorer.zevrigo.online.example.com/",
-            "https://example.com/demo-explorer.zevrigo.online",
-            "https://user@demo-explorer.zevrigo.online/",
-            "https://user:rahasia@demo-explorer.zevrigo.online/",
+            // Sejak pemisahan 1 Des 2026: regtest BUKAN host yang diizinkan di aplikasi testnet ini.
+            "https://demo-explorer.zevrigo.online/",
+            "https://testnet-explorer.zevrigo.online.example.com/",
+            "https://example.com/testnet-explorer.zevrigo.online",
+            "https://user@testnet-explorer.zevrigo.online/",
+            "https://user:rahasia@testnet-explorer.zevrigo.online/",
             "file:///etc/passwd",
             "javascript:alert(1)",
             "data:text/html,halo",
@@ -125,7 +124,7 @@ mod tests {
         );
         assert!(config.contains("\"create\": false"), "{config}");
         assert!(
-            config.contains("\"identifier\": \"com.zevrigo.explorer\""),
+            config.contains("\"identifier\": \"com.zevrigo.explorer.testnet\""),
             "{config}"
         );
     }
