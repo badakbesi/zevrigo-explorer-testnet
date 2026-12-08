@@ -74,7 +74,7 @@ jobs:
           $exe = Get-ChildItem -Path src-tauri/target/release/bundle/nsis -Filter '*-setup.exe' | Select-Object -First 1
           if (-not $exe) { Write-Error 'installer tidak ditemukan'; exit 1 }
           New-Item -ItemType Directory -Force -Path rilis | Out-Null
-          $nama = "zevrigo-explorer-$versi-x64-setup.exe"
+          $nama = "zevrigo-explorer-testnet-$versi-x64-setup.exe"
           Copy-Item $exe.FullName (Join-Path rilis $nama)
           $sha = (Get-FileHash -Algorithm SHA256 (Join-Path rilis $nama)).Hash.ToLower()
           "$sha  $nama" | Out-File -Encoding ascii -NoNewline rilis/SHA256SUMS.txt
@@ -85,7 +85,7 @@ jobs:
       - name: Artefak
         uses: actions/upload-artifact@v4
         with:
-          name: zevrigo-explorer-${{ steps.versi.outputs.versi }}-windows
+          name: zevrigo-explorer-testnet-${{ steps.versi.outputs.versi }}-windows
           path: app/rilis/
           retention-days: 30
           if-no-files-found: error
@@ -104,6 +104,6 @@ jobs:
           $catatan = $catatan.Replace('{{SHA256}}', '${{ steps.berkas.outputs.sha }}')
           $catatan | Out-File -Encoding utf8 rilis/catatan.md
           gh release create $env:GITHUB_REF_NAME --draft --prerelease --verify-tag `
-            --title "Zevrigo Explorer ${{ steps.versi.outputs.versi }} (aplikasi, demo regtest)" `
+            --title "Zevrigo Explorer Testnet ${{ steps.versi.outputs.versi }} (aplikasi)" `
             --notes-file rilis/catatan.md `
             "rilis/${{ steps.berkas.outputs.nama }}" rilis/SHA256SUMS.txt

@@ -19,7 +19,7 @@
 #![forbid(unsafe_code)]
 
 /// Host explorer publik yang diizinkan untuk varian TESTNET. HANYA SATU host -- lihat varian REGTEST terpisah di
-/// `zevrigo_lab/regtest/zevrigo-explorer-regtest/`.
+/// `zevrigo_lab/zevrigo-regtest/zevrigo-explorer-regtest/`.
 pub const EXPLORER_HOSTS: &[&str] = &["testnet-explorer.zevrigo.online"];
 
 /// Halaman awal jendela, sama dengan `app.windows[0].url` di `tauri.conf.json`.
